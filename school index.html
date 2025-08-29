@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oakwood Secondary School - Communication Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+         :root {
+            --school-primary: #2563eb;
+            --school-secondary: #059669;
+            --school-accent: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.9) 0%, rgba(5, 150, 105, 0.85) 100%), url('https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ca7fab44-8009-4cf0-9718-1d8f7d319218.png') no-repeat center center;
+            background-size: cover;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .dropdown.open .dropdown-content {
+            max-height: 500px;
+        }
+        
+        .news-card:nth-child(odd) {
+            border-left: 4px solid var(--school-primary);
+        }
+        
+        .news-card:nth-child(even) {
+            border-left: 4px solid var(--school-secondary);
+        }
+        /* Mobile menu animation */
+        
+        @media (max-width: 768px) {
+            .mobile-menu {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease-out;
+            }
+            .mobile-menu.open {
+                max-height: 1000px;
+            }
+        }
+        /* Calendar day styling */
+        
+        .calendar-day.event-day::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--school-accent);
+        }
+        /* Announcement marquee */
+        
+        .announcement-bar {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid #ef4444;
+        }
+        /* Marquee animation for announcements */
+        
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+        
+        .marquee {
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+        }
+        
+        .animate-marquee {
+            animation: marquee 30s linear infinite;
+            display: inline-block;
+            will-change: transform;
+            backface-visibility: hidden;
+            transform: translateZ(0);
+            white-space: nowrap;
+        }
+        
+        .dropdown-menu {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            padding: 0.5rem 0;
+        }
+        
+        .dropdown-item,
+        .mobile-sub-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.25rem;
+            font-size: 1rem;
+            color: #1e293b;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            transition: background 0.15s;
+        }
+        
+        .dropdown-item:not(:last-child),
+        .mobile-sub-link:not(:last-child) {
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .dropdown-item:hover,
+        .mobile-sub-link:hover {
+            background-color: #f1f5f9;
+            color: var(--school-primary);
+        }
+        
+        .dropdown-menu,
+        .dropdown-content {
+            min-width: 12rem;
+        }
+        /* Remove hover-based dropdown display for desktop */
+        
+        .dropdown-group:hover .dropdown-menu,
+        .dropdown:hover .dropdown-content {
+            display: none !important;
+        }
+        
+        .dropdown-menu {
+            display: none;
+        }
+        
+        .dropdown-group.open .dropdown-menu {
+            display: block;
+        }
+        /* For mobile, dropdowns are already controlled by .open class */
+        /* Modal styles */
+        
+        .modal-bg {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-bg.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #fff;
+            border-radius: 1rem;
+            max-width: 400px;
+            width: 90vw;
+            padding: 2rem 1.5rem 1.5rem 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+            position: relative;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #888;
+            cursor: pointer;
+        }
+        /* Dropdown button focus style for accessibility */
+        
+        .dropdown-toggle:focus {
+            outline: 2px solid var(--school-primary);
+            outline-offset: 2px;
+        }
+        /* Ensure dropdown menu is visually distinct and properly aligned */
+        
+        .dropdown-menu {
+            margin-top: 0.5rem;
+            left: 0;
+            right: auto;
+        }
+        
+        .dropdown-group.open .dropdown-menu {
+            display: block;
+        }
+        
+        .dropdown-menu {
+            display: none;
+        }
+        /* Admin modal content styles */
+        
+        .admin-modal-content {
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .news-modal-content {
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .calendar-modal-content {
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-scroll-container {
+            max-height: 55vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Announcement Bar -->
+    <div class="announcement-bar py-2 px-4 flex items-center sticky top-0 z-40">
+        <span class="font-bold text-red-600 mr-3 flex-shrink-0"><i class="fas fa-bullhorn mr-1"></i>ALERT:</span>
+        <div class="marquee flex-1">
+            <div class="animate-marquee">
+                Parent-Teacher Conferences October 15th • School Closed October 10th for Staff Development • Flu Vaccination Clinic October 18th • WINTER SPORTS REGISTRATION NOW OPEN • Parent-Teacher Conferences October 15th • School Closed October 10th for Staff Development
+                • Flu Vaccination Clinic October 18th • WINTER SPORTS REGISTRATION NOW OPEN •
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <header class="sticky top-8 z-50 bg-white shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- School Logo and Name -->
+                <div class="flex items-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/381a0f89-d2fb-4cf4-b554-d9ed061177ca.png" alt="Oakwood Secondary School logo with green oak tree and blue shield" class="h-10 w-10 mr-3">
+                    <div>
+                        <h1 class="font-bold text-lg">Oakwood Secondary</h1>
+                        <p class="text-xs text-gray-500">Learning with Excellence</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-4 lg:space-x-6 xl:space-x-8 text-base font-medium">
+                    <a href="#home" class="nav-link px-2 py-1 hover:text-blue-700 focus:text-blue-700 transition">Home</a>
+                    <a href="#news" class="nav-link px-2 py-1 hover:text-blue-700 focus:text-blue-700 transition">News</a>
+                    <a href="#calendar" class="nav-link px-2 py-1 hover:text-blue-700 focus:text-blue-700 transition">Calendar</a>
+                    <a href="#parents" class="nav-link px-2 py-1 hover:text-blue-700 focus:text-blue-700 transition">Parents</a>
+                    <a href="#students" class="nav-link px-2 py-1 hover:text-blue-700 focus:text-blue-700 transition">Students</a>
+                    <a href="#learn" class="nav-link px-2 py-1 hover:text-blue-700 focus:text-blue-700 transition">Learning Resources</a>
+                    <button id="teacherLoginBtn" class="nav-link px-2 py-1 hover:text-blue-700 focus:text-blue-700 transition">Teacher Portal</button>
+                    <a href="#contact" class="ml-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition">Contact</a>
+                </nav>
+
+                <!-- Mobile menu button -->
+                <button class="md:hidden focus:outline-none" id="menu-toggle" title="Open menu">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <div class="mobile-menu md:hidden" id="mobile-nav">
+                <div class="pt-2 pb-4 space-y-1">
+                    <a href="#home" class="mobile-nav-link block px-4 py-2 hover:bg-blue-50 rounded transition">Home</a>
+                    <a href="#news" class="mobile-nav-link block px-4 py-2 hover:bg-blue-50 rounded transition">News</a>
+                    <a href="#calendar" class="mobile-nav-link block px-4 py-2 hover:bg-blue-50 rounded transition">Calendar</a>
+                    <a href="#parents" class="mobile-nav-link block px-4 py-2 hover:bg-blue-50 rounded transition">Parents</a>
+                    <a href="#students" class="mobile-nav-link block px-4 py-2 hover:bg-blue-50 rounded transition">Students</a>
+                    <a href="#learn" class="mobile-nav-link block px-4 py-2 hover:bg-blue-50 rounded transition">Learning Resources</a>
+                    <button id="teacherLoginBtnMobile" class="mobile-nav-link block px-4 py-2 hover:bg-blue-50 rounded transition w-full text-left">Teacher Portal</button>
+                    <a href="#contact" class="block mt-2 px-4 py-2 bg-blue-600 text-white rounded-md text-center">Contact</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg text-white py-20 md:py-28">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">Welcome to Oakwood Secondary</h1>
+            <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">Preparing students for success in a changing world through innovation, integrity, and excellence.</p>
+
+            <div class="flex flex-wrap justify-center gap-4 mb-10">
+                <div class="quick-info-card bg-white bg-opacity-20 backdrop-blur-sm rounded-lg p-4 border border-white border-opacity-30">
+                    <div class="text-3xl font-bold">1,250+</div>
+                    <div class="text-sm">Students</div>
+                </div>
+                <div class="quick-info-card bg-white bg-opacity-20 backdrop-blur-sm rounded-lg p-4 border border-white border-opacity-30">
+                    <div class="text-3xl font-bold">85+</div>
+                    <div class="text-sm">Teaching Staff</div>
+                </div>
+                <div class="quick-info-card bg-white bg-opacity-20 backdrop-blur-sm rounded-lg p-4 border border-white border-opacity-30">
+                    <div class="text-3xl font-bold">97%</div>
+                    <div class="text-sm">Graduation Rate</div>
+                </div>
+                <div class="quick-info-card bg-white bg-opacity-20 backdrop-blur-sm rounded-lg p-4 border border-white border-opacity-30">
+                    <div class="text-3xl font-bold">25+</div>
+                    <div class="text-sm">Clubs & Activities</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#news" class="px-6 py-3 bg-yellow-500 hover:bg-yellow-600 rounded-md font-medium transition">
+                    <i class="fas fa-newspaper mr-2"></i>Latest News
+                </a>
+                <a href="#calendar" class="px-6 py-3 bg-white text-blue-800 hover:bg-gray-100 rounded-md font-medium transition">
+                    <i class="fas fa-calendar-alt mr-2"></i>Upcoming Events
+                </a>
+                <a href="#contact" class="px-6 py-3 bg-transparent border-2 border-white hover:bg-white hover:text-blue-800 rounded-md font-medium transition">
+                    <i class="fas fa-envelope mr-2"></i>Contact Us
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Access Section -->
+    <section class="bg-gray-100 py-8">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-6 text-center">Quick Access</h2>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <a href="#" id="learning-resources-card" class="quick-access-card bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition">
+                    <div class="bg-blue-100 w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-3">
+                        <i class="fas fa-book-open text-blue-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Learning Resources</h3>
+                    <p class="text-sm text-gray-600">Access study materials</p>
+                </a>
+
+                <a href="#" id="classroom-card" class="quick-access-card bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition">
+                    <div class="bg-green-100 w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-3">
+                        <i class="fas fa-chalkboard-teacher text-green-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Classroom</h3>
+                    <p class="text-sm text-gray-600">Google Classroom</p>
+                </a>
+
+                <a href="#" id="student-portal-card" class="quick-access-card bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition">
+                    <div class="bg-purple-100 w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-3">
+                        <i class="fas fa-user-graduate text-purple-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Student Portal</h3>
+                    <p class="text-sm text-gray-600">Grades & attendance</p>
+                </a>
+
+                <a href="#" class="quick-access-card bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition">
+                    <div class="bg-red-100 w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-3">
+                        <i class="fas fa-users text-red-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Parent Portal</h3>
+                    <p class="text-sm text-gray-600">View student progress</p>
+                </a>
+
+                <a href="#" id="canteen-menu-card" class="quick-access-card bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition">
+                    <div class="bg-yellow-100 w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-3">
+                        <i class="fas fa-utensils text-yellow-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Canteen Menu</h3>
+                    <p class="text-sm text-gray-600">Weekly offerings</p>
+                </a>
+
+                <a href="#" id="transport-card" class="quick-access-card bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition">
+                    <div class="bg-indigo-100 w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-3">
+                        <i class="fas fa-bus text-indigo-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Transport</h3>
+                    <p class="text-sm text-gray-600">Bus schedules</p>
+                </a>
+
+                <a href="#calendar" id="events-card" class="quick-access-card bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition">
+                    <div class="bg-pink-100 w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-3">
+                        <i class="fas fa-calendar-alt text-pink-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Events</h3>
+                    <p class="text-sm text-gray-600">Calendar</p>
+                </a>
+
+                <a href="#" id="forms-card" class="quick-access-card bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition">
+                    <div class="bg-teal-100 w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-3">
+                        <i class="fas fa-file-alt text-teal-600 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Forms</h3>
+                    <p class="text-sm text-gray-600">Permission slips</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section id="news" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold">Latest News & Announcements</h2>
+                <a href="#" class="text-blue-600 hover:underline">View All News</a>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- News Card 1 -->
+                <div class="news-card bg-white rounded-lg overflow-hidden shadow-sm border-l-4 hover:shadow-md transition">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/9bdb74b8-184e-4d3f-82f7-5ff1f402cbc0.png" alt="Students participating in science fair with colorful project displays in school gymnasium" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <div class="text-sm text-gray-500 mb-2">
+                            <span class="font-semibold text-blue-600">Academics</span> • October 12, 2023
+                        </div>
+                        <h3 class="font-bold text-xl mb-2">Annual Science Fair Winners Announced</h3>
+                        <p class="text-gray-600 mb-4">Congratulations to our students who excelled in this year's science competition showcasing innovative projects...</p>
+                        <a href="#" class="text-blue-600 font-medium hover:underline">Read More</a>
+                    </div>
+                </div>
+
+                <!-- News Card 2 -->
+                <div class="news-card bg-white rounded-lg overflow-hidden shadow-sm border-l-4 hover:shadow-md transition">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8e0983a9-5028-4c48-923f-7f57af1c28cc.png" alt="School band performing on stage with musical instruments during evening concert" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <div class="text-sm text-gray-500 mb-2">
+                            <span class="font-semibold text-green-600">Arts</span> • October 5, 2023
+                        </div>
+                        <h3 class="font-bold text-xl mb-2">Fall Music Concert Scheduled</h3>
+                        <p class="text-gray-600 mb-4">Our talented musicians will perform on November 3rd at 7 PM in the school auditorium. Admission is free...</p>
+                        <a href="#" class="text-blue-600 font-medium hover:underline">Read More</a>
+                    </div>
+                </div>
+
+                <!-- News Card 3 -->
+                <div class="news-card bg-white rounded-lg overflow-hidden shadow-sm border-l-4 hover:shadow-md transition">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/de4e4027-5020-4187-9c75-9144d5d5ccc4.png" alt="Students wearing protective masks receiving vaccination shots in school clinic" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <div class="text-sm text-gray-500 mb-2">
+                            <span class="font-semibold text-red-600">Health</span> • September 28, 2023
+                        </div>
+                        <h3 class="font-bold text-xl mb-2">Flu Vaccination Clinic Coming Soon</h3>
+                        <p class="text-gray-600 mb-4">The school nurse will be offering flu vaccinations to all students with parent permission on October 18th...</p>
+                        <a href="#" class="text-blue-600 font-medium hover:underline">Read More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calendar Section -->
+    <section id="calendar" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-8">School Calendar</h2>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Upcoming Events List -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-xl font-semibold mb-6 border-b pb-2">Upcoming Events</h3>
+                    <div class="space-y-4">
+                        <!-- Event 1 -->
+                        <div class="flex gap-4 hover:bg-gray-50 p-2 rounded transition">
+                            <div class="flex-shrink-0 w-16 bg-blue-50 rounded-lg text-center py-2">
+                                <div class="font-bold text-blue-800">OCT</div>
+                                <div class="text-2xl font-bold">15</div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Year 11 Parent-Teacher Conferences</h4>
+                                <p class="text-sm text-gray-500">3:00 PM - 7:00 PM • School Hall</p>
+                                <p class="text-sm mt-1">Sign-up forms available on the parent portal.</p>
+                            </div>
+                        </div>
+
+                        <!-- Event 2 -->
+                        <div class="flex gap-4 hover:bg-gray-50 p-2 rounded transition">
+                            <div class="flex-shrink-0 w-16 bg-green-50 rounded-lg text-center py-2">
+                                <div class="font-bold text-green-800">OCT</div>
+                                <div class="text-2xl font-bold">20</div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Career Day</h4>
+                                <p class="text-sm text-gray-500">All Day • Various Rooms</p>
+                                <p class="text-sm mt-1">Professionals from various fields will speak to students.</p>
+                            </div>
+                        </div>
+
+                        <!-- Event 3 -->
+                        <div class="flex gap-4 hover:bg-gray-50 p-2 rounded transition">
+                            <div class="flex-shrink-0 w-16 bg-yellow-50 rounded-lg text-center py-2">
+                                <div class="font-bold text-yellow-800">NOV</div>
+                                <div class="text-2xl font-bold">1</div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Sports Day</h4>
+                                <p class="text-sm text-gray-500">9:00 AM - 3:00 PM • School Field</p>
+                                <p class="text-sm mt-1">Inter-house competitions with fun activities.</p>
+                            </div>
+                        </div>
+
+                        <div class="text-center pt-4">
+                            <button id="view-full-calendar-btn" class="inline-block px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-md font-medium transition">View Full Calendar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Month Calendar -->
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <h3 class="text-xl font-semibold mb-6 border-b pb-2">July 2025</h3>
+
+                    <div class="grid grid-cols-7 gap-1 mb-2">
+                        <div class="text-center font-semibold text-sm text-gray-500 py-1">Sun</div>
+                        <div class="text-center font-semibold text-sm text-gray-500 py-1">Mon</div>
+                        <div class="text-center font-semibold text-sm text-gray-500 py-1">Tue</div>
+                        <div class="text-center font-semibold text-sm text-gray-500 py-1">Wed</div>
+                        <div class="text-center font-semibold text-sm text-gray-500 py-1">Thu</div>
+                        <div class="text-center font-semibold text-sm text-gray-500 py-1">Fri</div>
+                        <div class="text-center font-semibold text-sm text-gray-500 py-1">Sat</div>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1">
+                        <!-- July 2025 starts on Monday (1st is Monday) -->
+                        <div class="text-center py-2 text-gray-400"></div>
+                        <div class="calendar-day relative text-center py-2">1</div>
+                        <div class="calendar-day relative text-center py-2">2</div>
+                        <div class="calendar-day relative text-center py-2">3</div>
+                        <div class="calendar-day relative text-center py-2">4</div>
+                        <div class="calendar-day relative text-center py-2">5</div>
+                        <div class="calendar-day relative text-center py-2">6</div>
+                        <div class="calendar-day relative text-center py-2">7</div>
+                        <div class="calendar-day relative text-center py-2">8</div>
+                        <div class="calendar-day relative text-center py-2">9</div>
+                        <div class="calendar-day relative text-center py-2">10</div>
+                        <div class="calendar-day relative text-center py-2">11</div>
+                        <div class="calendar-day relative text-center py-2">12</div>
+                        <div class="calendar-day relative text-center py-2">13</div>
+                        <div class="calendar-day relative text-center py-2">14</div>
+                        <div class="calendar-day relative text-center py-2">15</div>
+                        <div class="calendar-day relative text-center py-2">16</div>
+                        <div class="calendar-day relative text-center py-2">17</div>
+                        <div class="calendar-day relative text-center py-2">18</div>
+                        <div class="calendar-day relative text-center py-2">19</div>
+                        <div class="calendar-day relative text-center py-2">20</div>
+                        <div class="calendar-day relative text-center py-2">21</div>
+                        <div class="calendar-day relative text-center py-2">22</div>
+                        <div class="calendar-day relative text-center py-2">23</div>
+                        <div class="calendar-day relative text-center py-2">24</div>
+                        <div class="calendar-day relative text-center py-2">25</div>
+                        <div class="calendar-day relative text-center py-2">26</div>
+                        <div class="calendar-day relative text-center py-2">27</div>
+                        <div class="calendar-day relative text-center py-2">28</div>
+                        <div class="calendar-day relative text-center py-2">29</div>
+                        <div class="calendar-day relative text-center py-2">30</div>
+                        <div class="calendar-day relative text-center py-2">31</div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t">
+                        <h4 class="font-semibold mb-3">Key Dates:</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-start">
+                                <span class="inline-block w-2 h-2 rounded-full bg-blue-600 mt-1 mr-2"></span>
+                                <span>Jul 4 - Independence Day (No School)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="inline-block w-2 h-2 rounded-full bg-green-600 mt-1 mr-2"></span>
+                                <span>Jul 15 - Summer Camp Begins</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="inline-block w-2 h-2 rounded-full bg-yellow-600 mt-1 mr-2"></span>
+                                <span>Jul 31 - End of Summer Term</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transportation Section -->
+    <section class="py-12 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-8 text-center">School Transportation</h2>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="text-blue-600 text-4xl mb-4">
+                        <i class="fas fa-bus"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Bus Routes</h3>
+                    <p class="text-gray-600 mb-4">View all available bus routes and schedules for our transportation system.</p>
+                    <a href="#" class="text-blue-600 font-medium hover:underline inline-flex items-center">
+                        View Routes <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="text-green-600 text-4xl mb-4">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Transport Map</h3>
+                    <p class="text-gray-600 mb-4">Interactive map showing all bus stops and coverage areas.</p>
+                    <a href="#" class="text-green-600 font-medium hover:underline inline-flex items-center">
+                        View Map <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="text-orange-600 text-4xl mb-4">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Transport FAQs</h3>
+                    <p class="text-gray-600 mb-4">Get answers to common questions about our transportation services.</p>
+                    <a href="#" class="text-orange-600 font-medium hover:underline inline-flex items-center">
+                        View FAQs <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Learning Resources Section -->
+    <section id="learn" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-8 text-center">Learning Resources</h2>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                    <div class="text-blue-600 text-3xl mb-4">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-3">Subject Guides</h3>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><i class="fas fa-chevron-right text-blue-500 mr-2"></i>Mathematics</li>
+                        <li><i class="fas fa-chevron-right text-blue-500 mr-2"></i>Science</li>
+                        <li><i class="fas fa-chevron-right text-blue-500 mr-2"></i>English</li>
+                        <li><i class="fas fa-chevron-right text-blue-500 mr-2"></i>History</li>
+                    </ul>
+                    <a href="#" class="mt-4 inline-block text-blue-600 font-medium hover:underline">
+                        View All Subjects <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+                    <div class="text-purple-600 text-3xl mb-4">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-3">Video Tutorials</h3>
+                    <p class="text-gray-600 mb-4">Access our library of instructional videos covering key topics across all subjects.</p>
+                    <a href="#" id="browse-videos-btn" class="inline-block px-4 py-2 bg-purple-100 text-purple-700 rounded-md font-medium hover:bg-purple-200 transition">Browse Videos</a>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                    <div class="text-green-600 text-3xl mb-4">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-3">Exam Preparation</h3>
+                    <ul class="space-y-2 text-gray-600">
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i>Study guides</li>
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i>Practice tests</li>
+                        <li><i class="fas fa-check-circle text-green-500 mr-2"></i>Revision timetables</li>
+                    </ul>
+                    <a href="#" id="get-prepared-btn" class="mt-4 inline-block px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">Get Prepared</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Communication Platforms Section -->
+    <section class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-8 text-center">Our Communication Platforms</h2>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Google Workspace -->
+                <div class="platform-card bg-white rounded-lg shadow-sm p-6 border-t-4 border-blue-500 hover:shadow-md transition text-center">
+                    <div class="bg-blue-50 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8737b5f6-787b-46e7-b43b-9686a112290d.png" alt="Google Workspace logo with colorful G in blue, red, yellow and green" class="w-10 h-10">
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Google Workspace</h3>
+                    <p class="text-gray-600 mb-4">Access to Google Classroom, Drive, Docs and more for all students and staff.</p>
+                    <a href="#" class="text-blue-600 font-medium hover:underline inline-flex items-center">
+                        Access Portal <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+
+                <!-- Microsoft Teams -->
+                <div class="platform-card bg-white rounded-lg shadow-sm p-6 border-t-4 border-indigo-500 hover:shadow-md transition text-center">
+                    <div class="bg-indigo-50 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b9f4493a-085e-4266-bfaf-bde6947c8dbd.png" alt="Microsoft Teams logo with purple chat bubble icon" class="w-10 h-10">
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Microsoft Teams</h3>
+                    <p class="text-gray-600 mb-4">Virtual classrooms, staff meetings, and collaborative learning spaces.</p>
+                    <a href="#" class="text-indigo-600 font-medium hover:underline inline-flex items-center">
+                        Launch Teams <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+
+                <!-- Parent Portal -->
+                <div class="platform-card bg-white rounded-lg shadow-sm p-6 border-t-4 border-green-500 hover:shadow-md transition text-center">
+                    <div class="bg-green-50 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d81788fb-ffc0-4ed1-9388-df0cefd25dcd.png" alt="Parent portal icon featuring family silhouette in green" class="w-10 h-10">
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Parent Portal</h3>
+                    <p class="text-gray-600 mb-4">View your child's attendance, grades, and school announcements.</p>
+                    <a href="#" class="text-green-600 font-medium hover:underline inline-flex items-center">
+                        Login <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+
+                <!-- School App -->
+                <div class="platform-card bg-white rounded-lg shadow-sm p-6 border-t-4 border-orange-500 hover:shadow-md transition text-center">
+                    <div class="bg-orange-50 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0e1be1d0-a75f-4af0-a3a1-fcff4d04fb78.png" alt="Mobile phone icon with school app logo in orange" class="w-10 h-10">
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">School App</h3>
+                    <p class="text-gray-600 mb-4">Get push notifications for important updates and school news.</p>
+                    <a href="#" class="text-orange-600 font-medium hover:underline inline-flex items-center">
+                        Download App <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- School Information Section -->
+    <section id="about" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="text-2xl font-bold mb-4">About Our School</h2>
+                    <p class="text-lg mb-6">Oakwood Secondary School is a vibrant learning community dedicated to academic excellence, personal growth, and community engagement.</p>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 bg-green-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-graduation-cap text-green-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">Academic Excellence</h3>
+                                <p class="text-gray-600">Consistently ranking among top schools in the region for exam results.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 bg-blue-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-users text-blue-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">Community Focus</h3>
+                                <p class="text-gray-600">Strong partnerships with local businesses and organizations.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 bg-yellow-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-lightbulb text-yellow-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">Innovation</h3>
+                                <p class="text-gray-600">State-of-the-art facilities and technology integration.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="mt-6 inline-block px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                        Learn More About Our School
+                    </a>
+                </div>
+
+                <div class="relative">
+                    <div class="relative pb-[56.25%] overflow-hidden rounded-lg shadow-lg">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/9066541c-0132-4050-bbe6-2081bbc40b93.png" alt="Modern school building exterior with clean architectural lines and green spaces" class="absolute top-0 left-0 w-full h-full object-cover">
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                        <p class="text-white text-sm">Our modern campus facilities provide an optimal learning environment.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-12 bg-gray-800 text-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-6 text-center">Contact Information</h2>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-8">
+                <div class="text-center">
+                    <div class="bg-blue-800 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-map-marker-alt text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2">Address</h3>
+                    <p class="text-gray-300">123 Education Avenue</p>
+                    <p class="text-gray-300">Springfield, SP 12345</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="bg-green-700 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-phone-alt text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2">Phone</h3>
+                    <p class="text-gray-300">Main Office: (555) 123-4567</p>
+                    <p class="text-gray-300">Attendance Line: (555) 123-4568</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="bg-yellow-600 w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-envelope text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2">Email</h3>
+                    <p class="text-gray-300">General: office@oakwoodsecondary.edu</p>
+                    <p class="text-gray-300">Admissions: admissions@oakwoodsecondary.edu</p>
+                </div>
+            </div>
+
+            <div class="max-w-3xl mx-auto bg-gray-700 rounded-lg p-6">
+                <h3 class="text-xl font-semibold mb-4">Send Us a Message</h3>
+                <form>
+                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="name" class="block mb-1">Your Name</label>
+                            <input type="text" id="name" class="w-full px-3 py-2 bg-gray-600 rounded border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="email" class="block mb-1">Email Address</label>
+                            <input type="email" id="email" class="w-full px-3 py-2 bg-gray-600 rounded border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="subject" class="block mb-1">Subject</label>
+                        <select id="subject" class="w-full px-3 py-2 bg-gray-600 rounded border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select a subject</option>
+                            <option value="admissions">Admissions</option>
+                            <option value="general">General Inquiry</option>
+                            <option value="staff">Staff Contact</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="message" class="block mb-1">Message</label>
+                        <textarea id="message" rows="4" class="w-full px-3 py-2 bg-gray-600 rounded border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-md font-medium transition">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-6">
+                <div>
+                    <h3 class="text-white font-semibold mb-4">Oakwood Secondary</h3>
+                    <p class="mb-4">Preparing students for success in a changing world through innovation, integrity, and excellence.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-semibold mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="https://calendar.google.com/" target="_blank" rel="noopener" class="hover:text-white transition">School Calendar</a></li>
+                        <li><a href="https://www.cde.ca.gov/ls/nu/sn/handbook.asp" target="_blank" rel="noopener" class="hover:text-white transition">Student Handbook</a></li>
+                        <li><a href="https://www.greatschools.org/find-schools/directory/" target="_blank" rel="noopener" class="hover:text-white transition">Staff Directory</a></li>
+                        <li><a href="https://www.greyhound.com/" target="_blank" rel="noopener" class="hover:text-white transition">Transportation</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-semibold mb-4">Resources</h3>
+                    <ul class="space-y-2">
+                        <li><a href="https://www.gutenberg.org/" target="_blank" rel="noopener" class="hover:text-white transition">Digital Library</a></li>
+                        <li><a href="https://www.khanacademy.org/" target="_blank" rel="noopener" class="hover:text-white transition">Homework Help</a></li>
+                        <li><a href="https://bigfuture.collegeboard.org/" target="_blank" rel="noopener" class="hover:text-white transition">College Planning</a></li>
+                        <li><a href="https://www.mentalhealth.gov/" target="_blank" rel="noopener" class="hover:text-white transition">Mental Health Resources</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-white font-semibold mb-4">Emergency Info</h3>
+                    <ul class="space-y-2">
+                        <li><a href="https://www.weather.gov/" target="_blank" rel="noopener" class="hover:text-white transition">School Closing Alerts</a></li>
+                        <li><a href="https://www.ready.gov/school-safety" target="_blank" rel="noopener" class="hover:text-white transition">Safety Procedures</a></li>
+                        <li><a href="https://www.stopbullying.gov/resources/get-help-now" target="_blank" rel="noopener" class="hover:text-white transition">Anonymous Reporting</a></li>
+                        <li><a href="https://www.cdc.gov/schools/" target="_blank" rel="noopener" class="hover:text-white transition">Health Services</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-gray-800 text-sm text-center">
+                <p>&copy; 2025 Oakwood Secondary School. All rights reserved.</p>
+                <p class="mt-1">
+                    <a href="#" class="hover:text-white transition">Privacy Policy</a> |
+                    <a href="#" class="hover:text-white transition">Terms of Use</a> |
+                    <a href="#" class="hover:text-white transition">Accessibility</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal for Learning Resources -->
+    <div id="learning-resources-modal" class="modal-bg">
+        <div class="modal-content">
+            <button class="modal-close" id="close-learning-modal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Learning Resources</h2>
+            <p class="text-sm text-gray-600 mb-4 text-center">Access study materials and teacher-posted resources</p>
+            <ul class="space-y-3">
+                <!-- Resources will be populated dynamically -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal for Classroom -->
+    <div id="classroom-modal" class="modal-bg">
+        <div class="modal-content">
+            <button class="modal-close" id="close-classroom-modal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Google Classroom</h2>
+            <ul class="space-y-3">
+                <li><a href="https://classroom.google.com/" target="_blank" rel="noopener" class="text-green-700 hover:underline"><i class="fas fa-chalkboard mr-2 text-green-500"></i>Go to Google Classroom</a></li>
+                <li><a href="https://support.google.com/edu/classroom/answer/6020282?hl=en" target="_blank" rel="noopener" class="text-green-700 hover:underline"><i class="fas fa-chalkboard-teacher mr-2 text-purple-500"></i>Student Guide</a></li>
+                <li><a href="https://support.google.com/edu/classroom/answer/6020282?hl=en" target="_blank" rel="noopener" class="text-green-700 hover:underline"><i class="fas fa-chalkboard-teacher mr-2 text-purple-500"></i>Teacher Guide</a></li>
+                <li><a href="https://support.google.com/edu/classroom/?hl=en#topic=6020277" target="_blank" rel="noopener" class="text-green-700 hover:underline"><i class="fas fa-question-circle mr-2 text-yellow-500"></i>Google Classroom Help</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal for Student Portal -->
+    <div id="student-portal-modal" class="modal-bg">
+        <div class="modal-content">
+            <button class="modal-close" id="close-student-portal-modal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Student Portal</h2>
+            <ul class="space-y-3">
+                <li><a href="https://studentportal.example.com/login" target="_blank" rel="noopener" class="text-purple-700 hover:underline"><i class="fas fa-sign-in-alt mr-2 text-purple-500"></i>Login to Student Portal</a></li>
+                <li><a href="https://studentportal.example.com/grades" target="_blank" rel="noopener" class="text-purple-700 hover:underline"><i class="fas fa-graduation-cap mr-2 text-blue-500"></i>View Grades</a></li>
+                <li><a href="https://studentportal.example.com/attendance" target="_blank" rel="noopener" class="text-purple-700 hover:underline"><i class="fas fa-calendar-check mr-2 text-green-500"></i>Check Attendance</a></li>
+                <li><a href="https://studentportal.example.com/help" target="_blank" rel="noopener" class="text-purple-700 hover:underline"><i class="fas fa-question-circle mr-2 text-yellow-500"></i>Portal Help</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal for Canteen Menu -->
+    <div id="canteen-menu-modal" class="modal-bg">
+        <div class="modal-content">
+            <button class="modal-close" id="close-canteen-menu-modal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Canteen Menu</h2>
+            <div class="overflow-x-auto mb-4">
+                <table class="min-w-full text-sm text-left border border-gray-200">
+                    <thead>
+                        <tr class="bg-yellow-50">
+                            <th class="px-3 py-2 border-b">Day</th>
+                            <th class="px-3 py-2 border-b">Main Dish</th>
+                            <th class="px-3 py-2 border-b">Drinks</th>
+                            <th class="px-3 py-2 border-b">Snacks/Dessert</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="px-3 py-2 border-b">Monday</td>
+                            <td class="px-3 py-2 border-b">Rice & Grilled Chicken</td>
+                            <td class="px-3 py-2 border-b">Orange Juice, Water</td>
+                            <td class="px-3 py-2 border-b">Fruit Salad</td>
+                        </tr>
+                        <tr class="bg-yellow-50">
+                            <td class="px-3 py-2 border-b">Tuesday</td>
+                            <td class="px-3 py-2 border-b">Spaghetti Bolognese</td>
+                            <td class="px-3 py-2 border-b">Apple Juice, Milk</td>
+                            <td class="px-3 py-2 border-b">Yogurt</td>
+                        </tr>
+                        <tr>
+                            <td class="px-3 py-2 border-b">Wednesday</td>
+                            <td class="px-3 py-2 border-b">Vegetable Stir Fry</td>
+                            <td class="px-3 py-2 border-b">Pineapple Juice, Water</td>
+                            <td class="px-3 py-2 border-b">Banana Bread</td>
+                        </tr>
+                        <tr class="bg-yellow-50">
+                            <td class="px-3 py-2 border-b">Thursday</td>
+                            <td class="px-3 py-2 border-b">Beef Burger & Fries</td>
+                            <td class="px-3 py-2 border-b">Lemonade, Water</td>
+                            <td class="px-3 py-2 border-b">Ice Cream</td>
+                        </tr>
+                        <tr>
+                            <td class="px-3 py-2">Friday</td>
+                            <td class="px-3 py-2">Fish & Chips</td>
+                            <td class="px-3 py-2">Chocolate Milk, Water</td>
+                            <td class="px-3 py-2">Cookie</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul class="space-y-3">
+                <li><a href="https://school.edu/canteen-menu.pdf" target="_blank" rel="noopener" class="text-yellow-700 hover:underline"><i class="fas fa-file-pdf mr-2 text-yellow-500"></i>Download Weekly Menu (PDF)</a></li>
+                <li><a href="https://school.edu/canteen" target="_blank" rel="noopener" class="text-yellow-700 hover:underline"><i class="fas fa-utensils mr-2 text-yellow-500"></i>View Canteen Webpage</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal for Transport -->
+    <div id="transport-modal" class="modal-bg">
+        <div class="modal-content">
+            <button class="modal-close" id="close-transport-modal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Transport</h2>
+            <ul class="space-y-3">
+                <li><a href="https://school.edu/bus-schedule.pdf" target="_blank" rel="noopener" class="text-indigo-700 hover:underline"><i class="fas fa-file-pdf mr-2 text-indigo-500"></i>Download Bus Schedule (PDF)</a></li>
+                <li><a href="https://school.edu/transport" target="_blank" rel="noopener" class="text-indigo-700 hover:underline"><i class="fas fa-bus mr-2 text-indigo-500"></i>Transport Information</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal for Forms -->
+    <div id="forms-modal" class="modal-bg">
+        <div class="modal-content">
+            <button class="modal-close" id="close-forms-modal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Forms</h2>
+            <ul class="space-y-3">
+                <li><a href="https://school.edu/forms/permission-slip.pdf" target="_blank" rel="noopener" class="text-teal-700 hover:underline"><i class="fas fa-file-signature mr-2 text-teal-500"></i>Permission Slip (PDF)</a></li>
+                <li><a href="https://school.edu/forms" target="_blank" rel="noopener" class="text-teal-700 hover:underline"><i class="fas fa-file-alt mr-2 text-teal-500"></i>All Forms</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal for Full Calendar -->
+    <div id="full-calendar-modal" class="modal-bg">
+        <div class="modal-content" style="max-width:700px;">
+            <button class="modal-close" id="close-full-calendar-modal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Full School Calendar - July 2025</h2>
+            <div class="overflow-x-auto mb-4">
+                <table class="min-w-full text-xs md:text-sm text-left border border-gray-200">
+                    <thead>
+                        <tr class="bg-blue-50">
+                            <th class="px-2 py-1 border-b">Sun</th>
+                            <th class="px-2 py-1 border-b">Mon</th>
+                            <th class="px-2 py-1 border-b">Tue</th>
+                            <th class="px-2 py-1 border-b">Wed</th>
+                            <th class="px-2 py-1 border-b">Thu</th>
+                            <th class="px-2 py-1 border-b">Fri</th>
+                            <th class="px-2 py-1 border-b">Sat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="px-2 py-1 text-gray-400"></td>
+                            <td class="px-2 py-1">1</td>
+                            <td class="px-2 py-1">2</td>
+                            <td class="px-2 py-1">3</td>
+                            <td class="px-2 py-1">4<br><span class='text-xs text-blue-600'>Independence Day</span></td>
+                            <td class="px-2 py-1">5</td>
+                            <td class="px-2 py-1">6</td>
+                        </tr>
+                        <tr>
+                            <td class="px-2 py-1">7</td>
+                            <td class="px-2 py-1">8</td>
+                            <td class="px-2 py-1">9</td>
+                            <td class="px-2 py-1">10</td>
+                            <td class="px-2 py-1">11</td>
+                            <td class="px-2 py-1">12</td>
+                            <td class="px-2 py-1">13</td>
+                        </tr>
+                        <tr>
+                            <td class="px-2 py-1">14</td>
+                            <td class="px-2 py-1">15<br><span class='text-xs text-green-600'>Summer Camp Begins</span></td>
+                            <td class="px-2 py-1">16</td>
+                            <td class="px-2 py-1">17</td>
+                            <td class="px-2 py-1">18</td>
+                            <td class="px-2 py-1">19</td>
+                            <td class="px-2 py-1">20</td>
+                        </tr>
+                        <tr>
+                            <td class="px-2 py-1">21</td>
+                            <td class="px-2 py-1">22</td>
+                            <td class="px-2 py-1">23</td>
+                            <td class="px-2 py-1">24</td>
+                            <td class="px-2 py-1">25</td>
+                            <td class="px-2 py-1">26</td>
+                            <td class="px-2 py-1">27</td>
+                        </tr>
+                        <tr>
+                            <td class="px-2 py-1">28</td>
+                            <td class="px-2 py-1">29</td>
+                            <td class="px-2 py-1">30</td>
+                            <td class="px-2 py-1">31<br><span class='text-xs text-yellow-600'>End of Summer Term</span></td>
+                            <td class="px-2 py-1 text-gray-400"></td>
+                            <td class="px-2 py-1 text-gray-400"></td>
+                            <td class="px-2 py-1 text-gray-400"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul class="text-sm mb-2">
+                <li><span class="inline-block w-2 h-2 rounded-full bg-blue-600 mr-2"></span>Jul 4 - Independence Day (No School)</li>
+                <li><span class="inline-block w-2 h-2 rounded-full bg-green-600 mr-2"></span>Jul 15 - Summer Camp Begins</li>
+                <li><span class="inline-block w-2 h-2 rounded-full bg-yellow-600 mr-2"></span>Jul 31 - End of Summer Term</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal for Video Tutorials -->
+    <div id="video-tutorials-modal" class="modal-bg">
+        <div class="modal-content" style="max-width:500px;">
+            <button class="modal-close" id="close-video-tutorials-modal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Video Tutorials</h2>
+            <ul class="space-y-3">
+                <li><a href="https://www.youtube.com/watch?v=H14bBuluwB8" target="_blank" rel="noopener" class="text-purple-700 hover:underline"><i class="fas fa-video mr-2 text-purple-500"></i>Mathematics: Algebra Basics</a></li>
+                <li><a href="https://www.youtube.com/watch?v=Q1j3h3b6c6k" target="_blank" rel="noopener" class="text-purple-700 hover:underline"><i class="fas fa-video mr-2 text-purple-500"></i>Science: Introduction to Cells</a></li>
+                <li><a href="https://www.youtube.com/watch?v=Z2F3a9U6x6k" target="_blank" rel="noopener" class="text-purple-700 hover:underline"><i class="fas fa-video mr-2 text-purple-500"></i>English: Reading Comprehension</a></li>
+                <li><a href="https://www.youtube.com/watch?v=5MgBikgcWnY" target="_blank" rel="noopener" class="text-purple-700 hover:underline"><i class="fas fa-video mr-2 text-purple-500"></i>History: Ancient Civilizations</a></li>
+            </ul>
+        </div>
+    </div>
+    <!-- Modal for Exam Preparation -->
+    <div id="exam-prep-modal" class="modal-bg">
+        <div class="modal-content" style="max-width:500px;">
+            <button class="modal-close" id="close-exam-prep-modal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Exam Preparation</h2>
+            <div class="mb-4">
+                <h3 class="font-semibold mb-2 text-green-700">Exam Tips</h3>
+                <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1">
+                    <li>Start revising early and make a study plan.</li>
+                    <li>Practice with past papers and sample questions.</li>
+                    <li>Take regular breaks to stay focused.</li>
+                    <li>Get enough sleep before the exam day.</li>
+                    <li>Read all instructions carefully during the exam.</li>
+                </ul>
+            </div>
+            <div class="mb-4">
+                <h3 class="font-semibold mb-2 text-green-700">Practice Tests</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="https://school.edu/guides/practice-test-math.pdf" target="_blank" rel="noopener" class="text-green-700 hover:underline"><i class="fas fa-file-alt mr-2 text-green-500"></i>Math Practice Test (PDF)</a></li>
+                    <li><a href="https://school.edu/guides/practice-test-science.pdf" target="_blank" rel="noopener" class="text-green-700 hover:underline"><i class="fas fa-file-alt mr-2 text-green-500"></i>Science Practice Test (PDF)</a></li>
+                    <li><a href="https://school.edu/guides/practice-test-english.pdf" target="_blank" rel="noopener" class="text-green-700 hover:underline"><i class="fas fa-file-alt mr-2 text-green-500"></i>English Practice Test (PDF)</a></li>
+                </ul>
+            </div>
+            <div class="mb-4">
+                <h3 class="font-semibold mb-2 text-green-700">Example Revision Timetable</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-xs border border-gray-200 mb-2">
+                        <thead>
+                            <tr class="bg-green-50">
+                                <th class="px-2 py-1 border-b">Day</th>
+                                <th class="px-2 py-1 border-b">9-11am</th>
+                                <th class="px-2 py-1 border-b">12-2pm</th>
+                                <th class="px-2 py-1 border-b">3-5pm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="px-2 py-1 border-b">Monday</td>
+                                <td class="px-2 py-1 border-b">Math</td>
+                                <td class="px-2 py-1 border-b">English</td>
+                                <td class="px-2 py-1 border-b">Science</td>
+                            </tr>
+                            <tr class="bg-green-50">
+                                <td class="px-2 py-1 border-b">Tuesday</td>
+                                <td class="px-2 py-1 border-b">History</td>
+                                <td class="px-2 py-1 border-b">Math</td>
+                                <td class="px-2 py-1 border-b">English</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1">Wednesday</td>
+                                <td class="px-2 py-1">Science</td>
+                                <td class="px-2 py-1">History</td>
+                                <td class="px-2 py-1">Math</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <a href="https://school.edu/guides/revision-timetable.pdf" target="_blank" rel="noopener" class="text-green-700 hover:underline text-sm"><i class="fas fa-calendar-alt mr-2 text-green-500"></i>Download Full Timetable (PDF)</a>
+            </div>
+            <ul class="space-y-3">
+                <li><a href="https://school.edu/guides/study-guide.pdf" target="_blank" rel="noopener" class="text-green-700 hover:underline"><i class="fas fa-file-alt mr-2 text-green-500"></i>Download Study Guide (PDF)</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollToTopBtn" title="Scroll to top" class="hidden fixed bottom-6 right-6 z-50 bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition focus:outline-none">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Teacher Login Modal -->
+    <div id="teacherLoginModal" class="modal-bg">
+        <div class="modal-content" style="max-width:400px;">
+            <button class="modal-close" id="closeTeacherLoginModal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Teacher Login</h2>
+            <form id="teacherLoginForm" class="space-y-4">
+                <div>
+                    <label for="teacherEmail" class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" id="teacherEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="teacherPassword" class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" id="teacherPassword" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">Login</button>
+            </form>
+            <div class="mt-4 text-center">
+                <p class="text-sm text-gray-600">Don't have an account?</p>
+                <button id="showRegistrationBtn" class="text-blue-600 hover:underline text-sm">Sign up as Teacher</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Registration Modal -->
+    <div id="teacherRegistrationModal" class="modal-bg">
+        <div class="modal-content" style="max-width:450px;">
+            <button class="modal-close" id="closeTeacherRegistrationModal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Teacher Registration</h2>
+            <form id="teacherRegistrationForm" class="space-y-4">
+                <div>
+                    <label for="regTeacherName" class="block text-sm font-medium mb-1">Full Name</label>
+                    <input type="text" id="regTeacherName" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="regTeacherEmail" class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" id="regTeacherEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="regTeacherSubject" class="block text-sm font-medium mb-1">Subject Taught</label>
+                    <select id="regTeacherSubject" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Select Subject</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Science">Science</option>
+                        <option value="English">English</option>
+                        <option value="History">History</option>
+                        <option value="Geography">Geography</option>
+                        <option value="Physical Education">Physical Education</option>
+                        <option value="Art">Art</option>
+                        <option value="Music">Music</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="regTeacherPassword" class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" id="regTeacherPassword" required minlength="6" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="regTeacherConfirmPassword" class="block text-sm font-medium mb-1">Confirm Password</label>
+                    <input type="password" id="regTeacherConfirmPassword" required minlength="6" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">Register</button>
+            </form>
+            <div class="mt-4 text-center">
+                <p class="text-sm text-gray-600">Already have an account?</p>
+                <button id="showLoginBtn" class="text-blue-600 hover:underline text-sm">Back to Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Dashboard Modal -->
+    <div id="teacherDashboardModal" class="modal-bg">
+        <div class="modal-content" style="max-width:600px;">
+            <button class="modal-close" id="closeTeacherDashboardModal" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Teacher Dashboard</h2>
+
+            <!-- Teacher Info -->
+            <div id="teacherInfo" class="mb-6 p-3 bg-blue-50 rounded-lg">
+                <div class="text-sm text-gray-600">Logged in as:</div>
+                <div class="font-semibold" id="teacherNameDisplay">Teacher Name</div>
+                <div class="text-sm text-blue-600" id="teacherSubjectDisplay">Subject</div>
+            </div>
+
+            <!-- Add Resource Form -->
+            <div class="mb-6">
+                <h3 class="font-semibold mb-3">Add Learning Resource</h3>
+                <form id="addResourceForm" class="space-y-3">
+                    <div>
+                        <label for="resourceTitle" class="block text-sm font-medium mb-1">Resource Title</label>
+                        <input type="text" id="resourceTitle" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="resourceSubject" class="block text-sm font-medium mb-1">Subject</label>
+                        <input type="text" id="resourceSubject" readonly class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="resourceType" class="block text-sm font-medium mb-1">Resource Type</label>
+                        <select id="resourceType" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select Type</option>
+                            <option value="PDF">PDF Document</option>
+                            <option value="Video">Video Tutorial</option>
+                            <option value="Worksheet">Worksheet</option>
+                            <option value="Quiz">Quiz</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="resourceUrl" class="block text-sm font-medium mb-1">Resource URL</label>
+                        <input type="url" id="resourceUrl" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="resourceDescription" class="block text-sm font-medium mb-1">Description</label>
+                        <textarea id="resourceDescription" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">Add Resource</button>
+                </form>
+            </div>
+
+            <!-- Current Resources (Subject-specific) -->
+            <div>
+                <h3 class="font-semibold mb-3">My Resources</h3>
+                <div id="currentResources" class="space-y-2 max-h-40 overflow-y-auto">
+                    <!-- Resources will be added here dynamically -->
+                </div>
+                <button onclick="testResources()" class="mt-2 px-3 py-1 bg-blue-500 text-white rounded text-sm">Test: Refresh Learning Resources</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Monitoring Panel -->
+    <div id="adminPanel" class="modal-bg">
+        <div class="modal-content admin-modal-content">
+            <button class="modal-close" id="closeAdminPanel" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Admin Monitoring Panel</h2>
+
+            <!-- Admin Login -->
+            <div id="adminLoginSection">
+                <form id="adminLoginForm" class="space-y-4 mb-6">
+                    <div>
+                        <label for="adminPassword" class="block text-sm font-medium mb-1">Admin Password</label>
+                        <input type="password" id="adminPassword" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button type="submit" class="w-full px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition">Access Admin Panel</button>
+                </form>
+            </div>
+
+            <!-- Admin Dashboard (hidden initially) -->
+            <div id="adminDashboard" class="hidden">
+                <!-- Statistics -->
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div class="bg-blue-50 p-3 rounded-lg">
+                        <div class="text-xl font-bold text-blue-600" id="totalTeachers">0</div>
+                        <div class="text-xs text-gray-600">Total Teachers</div>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-lg">
+                        <div class="text-xl font-bold text-green-600" id="totalResources">0</div>
+                        <div class="text-xs text-gray-600">Total Resources</div>
+                    </div>
+                    <div class="bg-purple-50 p-3 rounded-lg">
+                        <div class="text-xl font-bold text-purple-600" id="totalLogins">0</div>
+                        <div class="text-xs text-gray-600">Total Logins</div>
+                    </div>
+                </div>
+
+                <!-- Data Management Buttons -->
+                <div class="mb-4 p-3 bg-gray-50 rounded-lg">
+                    <h3 class="font-semibold mb-2 text-gray-700 text-sm">Data Management</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportTeacherData()" class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700 transition">Export Teacher Data</button>
+                        <button onclick="exportLoginHistory()" class="px-2 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700 transition">Export Login History</button>
+                        <button onclick="clearAllData()" class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700 transition">Clear All Data</button>
+                    </div>
+                </div>
+
+                <!-- Website Content Management -->
+                <div class="mb-4 p-3 bg-blue-50 rounded-lg">
+                    <h3 class="font-semibold mb-2 text-blue-700 text-sm">Website Content Management</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openAnnouncementEditor()" class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700 transition">Edit Announcements</button>
+                        <button onclick="openNewsEditor()" class="px-2 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700 transition">Edit News</button>
+                        <button onclick="openCalendarEditor()" class="px-2 py-1 bg-purple-600 text-white rounded text-xs hover:bg-purple-700 transition">Edit Calendar</button>
+                        <button onclick="openContactEditor()" class="px-2 py-1 bg-orange-600 text-white rounded text-xs hover:bg-orange-700 transition">Edit Contact Info</button>
+                    </div>
+                </div>
+
+                <!-- Teacher Registrations -->
+                <div class="mb-4">
+                    <h3 class="font-semibold mb-2 text-sm">Teacher Registrations</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full border border-gray-200 text-xs">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Password</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Registered</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherRegistrationsTable">
+                                <!-- Teacher data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Login History -->
+                <div class="mb-4">
+                    <h3 class="font-semibold mb-2 text-sm">Login History</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full border border-gray-200 text-xs">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Teacher</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Login Time</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loginHistoryTable">
+                                <!-- Login data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Resource Activity -->
+                <div class="mb-4">
+                    <h3 class="font-semibold mb-2 text-sm">Resource Activity</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full border border-gray-200 text-xs">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Resource</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Added By</th>
+                                    <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase">Date Added</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resourceActivityTable">
+                                <!-- Resource data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Editor Modals -->
+
+    <!-- Announcement Editor Modal -->
+    <div id="announcementEditorModal" class="modal-bg">
+        <div class="modal-content" style="max-width:600px;">
+            <button class="modal-close" id="closeAnnouncementEditor" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Edit Announcements</h2>
+            <form id="announcementEditorForm" class="space-y-4">
+                <div>
+                    <label for="announcementText" class="block text-sm font-medium mb-1">Announcement Text</label>
+                    <textarea id="announcementText" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter announcement text..."></textarea>
+                    <p class="text-xs text-gray-500 mt-1">Use • to separate multiple announcements</p>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">Save Changes</button>
+                    <button type="button" onclick="resetAnnouncement()" class="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition">Reset to Default</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- News Editor Modal -->
+    <div id="newsEditorModal" class="modal-bg">
+        <div class="modal-content news-modal-content">
+            <button class="modal-close" id="closeNewsEditor" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-3 text-center">Edit News Articles</h2>
+            <div id="newsArticlesContainer" class="space-y-2 modal-scroll-container">
+                <!-- News articles will be loaded here -->
+            </div>
+            <div class="mt-3 pt-2 border-t border-gray-200">
+                <button onclick="addNewsArticle()" class="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 transition">Add New Article</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Editor Modal -->
+    <div id="calendarEditorModal" class="modal-bg">
+        <div class="modal-content calendar-modal-content">
+            <button class="modal-close" id="closeCalendarEditor" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-3 text-center">Edit Calendar Events</h2>
+            <div id="calendarEventsContainer" class="space-y-2 modal-scroll-container">
+                <!-- Calendar events will be loaded here -->
+            </div>
+            <div class="mt-3 pt-2 border-t border-gray-200">
+                <button onclick="addCalendarEvent()" class="px-3 py-1 bg-purple-600 text-white rounded text-sm hover:bg-purple-700 transition">Add New Event</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Editor Modal -->
+    <div id="contactEditorModal" class="modal-bg">
+        <div class="modal-content" style="max-width:600px;">
+            <button class="modal-close" id="closeContactEditor" title="Close">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-center">Edit Contact Information</h2>
+            <form id="contactEditorForm" class="space-y-4">
+                <div>
+                    <label for="contactAddress" class="block text-sm font-medium mb-1">School Address</label>
+                    <textarea id="contactAddress" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div>
+                    <label for="contactPhone" class="block text-sm font-medium mb-1">Main Phone</label>
+                    <input type="text" id="contactPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="contactEmail" class="block text-sm font-medium mb-1">General Email</label>
+                    <input type="email" id="contactEmail" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 transition">Save Changes</button>
+                    <button type="button" onclick="resetContact()" class="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition">Reset to Default</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hidden Admin Access Button (for development) -->
+    <button id="adminAccessBtn" class="fixed bottom-20 right-6 z-50 bg-red-600 text-white p-2 rounded-full shadow-lg hover:bg-red-700 transition focus:outline-none" title="Admin Access">
+        <i class="fas fa-shield-alt"></i>
+    </button>
+
+    <script>
+        // Mobile Menu Toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-nav');
+
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('open');
+        });
+
+        // Dropdown Menus (stable, no blinking)
+        const dropdownButtons = document.querySelectorAll('.dropdown-btn, .dropdown-toggle');
+        dropdownButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const dropdown = this.closest('.dropdown-group, .dropdown, .dropdown-mobile');
+                dropdown.classList.toggle('open');
+                // Close other dropdowns when opening one
+                if (dropdown.classList.contains('open')) {
+                    document.querySelectorAll('.dropdown-group.open, .dropdown.open, .dropdown-mobile.open').forEach(openDropdown => {
+                        if (openDropdown !== dropdown) {
+                            openDropdown.classList.remove('open');
+                        }
+                    });
+                }
+            });
+        });
+        // Prevent closing when clicking inside the dropdown menu
+        const dropdownMenus = document.querySelectorAll('.dropdown-menu, .dropdown-content');
+        dropdownMenus.forEach(menu => {
+            menu.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.dropdown-group, .dropdown, .dropdown-mobile')) {
+                document.querySelectorAll('.dropdown-group.open, .dropdown.open, .dropdown-mobile.open').forEach(dropdown => {
+                    dropdown.classList.remove('open');
+                });
+            }
+        });
+
+        // Current date highlight in calendar
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentDate = new Date();
+            if (currentDate.getMonth() === 9) { // October is month 9 (0-indexed)
+                const dayElement = document.querySelector(`.calendar-day:contains('${currentDate.getDate()}')`);
+                if (dayElement) {
+                    dayElement.classList.add('bg-blue-100', 'font-bold');
+                }
+            }
+        });
+
+        // Marquee animation is now handled by CSS
+
+        // Initialize Learning Resources modal with teacher resources
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded. Teacher resources:', teacherResources);
+            updateLearningResourcesModal();
+        });
+
+        // Learning Resources Modal
+        const learningCard = document.getElementById('learning-resources-card');
+        const learningModal = document.getElementById('learning-resources-modal');
+        const closeLearningModal = document.getElementById('close-learning-modal');
+        if (learningCard && learningModal && closeLearningModal) {
+            learningCard.addEventListener('click', function(e) {
+                e.preventDefault();
+                learningModal.classList.add('active');
+                // Refresh the resources list when modal opens
+                updateLearningResourcesModal();
+            });
+            closeLearningModal.addEventListener('click', function() {
+                learningModal.classList.remove('active');
+            });
+            learningModal.addEventListener('click', function(e) {
+                if (e.target === learningModal) {
+                    learningModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Classroom Modal
+        const classroomCard = document.getElementById('classroom-card');
+        const classroomModal = document.getElementById('classroom-modal');
+        const closeClassroomModal = document.getElementById('close-classroom-modal');
+        if (classroomCard && classroomModal && closeClassroomModal) {
+            classroomCard.addEventListener('click', function(e) {
+                e.preventDefault();
+                classroomModal.classList.add('active');
+            });
+            closeClassroomModal.addEventListener('click', function() {
+                classroomModal.classList.remove('active');
+            });
+            classroomModal.addEventListener('click', function(e) {
+                if (e.target === classroomModal) {
+                    classroomModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Student Portal Modal
+        const studentPortalCard = document.getElementById('student-portal-card');
+        const studentPortalModal = document.getElementById('student-portal-modal');
+        const closeStudentPortalModal = document.getElementById('close-student-portal-modal');
+        if (studentPortalCard && studentPortalModal && closeStudentPortalModal) {
+            studentPortalCard.addEventListener('click', function(e) {
+                e.preventDefault();
+                studentPortalModal.classList.add('active');
+            });
+            closeStudentPortalModal.addEventListener('click', function() {
+                studentPortalModal.classList.remove('active');
+            });
+            studentPortalModal.addEventListener('click', function(e) {
+                if (e.target === studentPortalModal) {
+                    studentPortalModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Canteen Menu Modal
+        const canteenMenuCard = document.getElementById('canteen-menu-card');
+        const canteenMenuModal = document.getElementById('canteen-menu-modal');
+        const closeCanteenMenuModal = document.getElementById('close-canteen-menu-modal');
+        if (canteenMenuCard && canteenMenuModal && closeCanteenMenuModal) {
+            canteenMenuCard.addEventListener('click', function(e) {
+                e.preventDefault();
+                canteenMenuModal.classList.add('active');
+            });
+            closeCanteenMenuModal.addEventListener('click', function() {
+                canteenMenuModal.classList.remove('active');
+            });
+            canteenMenuModal.addEventListener('click', function(e) {
+                if (e.target === canteenMenuModal) {
+                    canteenMenuModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Transport Modal
+        const transportCard = document.getElementById('transport-card');
+        const transportModal = document.getElementById('transport-modal');
+        const closeTransportModal = document.getElementById('close-transport-modal');
+        if (transportCard && transportModal && closeTransportModal) {
+            transportCard.addEventListener('click', function(e) {
+                e.preventDefault();
+                transportModal.classList.add('active');
+            });
+            closeTransportModal.addEventListener('click', function() {
+                transportModal.classList.remove('active');
+            });
+            transportModal.addEventListener('click', function(e) {
+                if (e.target === transportModal) {
+                    transportModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Forms Modal
+        const formsCard = document.getElementById('forms-card');
+        const formsModal = document.getElementById('forms-modal');
+        const closeFormsModal = document.getElementById('close-forms-modal');
+        if (formsCard && formsModal && closeFormsModal) {
+            formsCard.addEventListener('click', function(e) {
+                e.preventDefault();
+                formsModal.classList.add('active');
+            });
+            closeFormsModal.addEventListener('click', function() {
+                formsModal.classList.remove('active');
+            });
+            formsModal.addEventListener('click', function(e) {
+                if (e.target === formsModal) {
+                    formsModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Full Calendar Modal
+        const viewFullCalendarBtn = document.getElementById('view-full-calendar-btn');
+        const fullCalendarModal = document.getElementById('full-calendar-modal');
+        const closeFullCalendarModal = document.getElementById('close-full-calendar-modal');
+        if (viewFullCalendarBtn && fullCalendarModal && closeFullCalendarModal) {
+            viewFullCalendarBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                fullCalendarModal.classList.add('active');
+            });
+            closeFullCalendarModal.addEventListener('click', function() {
+                fullCalendarModal.classList.remove('active');
+            });
+            fullCalendarModal.addEventListener('click', function(e) {
+                if (e.target === fullCalendarModal) {
+                    fullCalendarModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Video Tutorials Modal
+        const browseVideosBtn = document.getElementById('browse-videos-btn');
+        const videoTutorialsModal = document.getElementById('video-tutorials-modal');
+        const closeVideoTutorialsModal = document.getElementById('close-video-tutorials-modal');
+        if (browseVideosBtn && videoTutorialsModal && closeVideoTutorialsModal) {
+            browseVideosBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                videoTutorialsModal.classList.add('active');
+            });
+            closeVideoTutorialsModal.addEventListener('click', function() {
+                videoTutorialsModal.classList.remove('active');
+            });
+            videoTutorialsModal.addEventListener('click', function(e) {
+                if (e.target === videoTutorialsModal) {
+                    videoTutorialsModal.classList.remove('active');
+                }
+            });
+        }
+        // Exam Preparation Modal
+        const getPreparedBtn = document.getElementById('get-prepared-btn');
+        const examPrepModal = document.getElementById('exam-prep-modal');
+        const closeExamPrepModal = document.getElementById('close-exam-prep-modal');
+        if (getPreparedBtn && examPrepModal && closeExamPrepModal) {
+            getPreparedBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                examPrepModal.classList.add('active');
+            });
+            closeExamPrepModal.addEventListener('click', function() {
+                examPrepModal.classList.remove('active');
+            });
+            examPrepModal.addEventListener('click', function(e) {
+                if (e.target === examPrepModal) {
+                    examPrepModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Scroll to Top Button
+        const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 200) {
+                scrollToTopBtn.classList.remove('hidden');
+            } else {
+                scrollToTopBtn.classList.add('hidden');
+            }
+        });
+        scrollToTopBtn.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Teacher Login System
+        const teacherLoginBtn = document.getElementById('teacherLoginBtn');
+        const teacherLoginBtnMobile = document.getElementById('teacherLoginBtnMobile');
+        const teacherLoginModal = document.getElementById('teacherLoginModal');
+        const closeTeacherLoginModal = document.getElementById('closeTeacherLoginModal');
+        const teacherDashboardModal = document.getElementById('teacherDashboardModal');
+        const closeTeacherDashboardModal = document.getElementById('closeTeacherDashboardModal');
+        const teacherLoginForm = document.getElementById('teacherLoginForm');
+        const addResourceForm = document.getElementById('addResourceForm');
+        const currentResources = document.getElementById('currentResources');
+
+        // Registration modal elements
+        const teacherRegistrationModal = document.getElementById('teacherRegistrationModal');
+        const closeTeacherRegistrationModal = document.getElementById('closeTeacherRegistrationModal');
+        const teacherRegistrationForm = document.getElementById('teacherRegistrationForm');
+        const showRegistrationBtn = document.getElementById('showRegistrationBtn');
+        const showLoginBtn = document.getElementById('showLoginBtn');
+
+        // Teacher users storage
+        let teacherUsers = JSON.parse(localStorage.getItem('teacherUsers')) || [];
+        let currentTeacher = null;
+
+        // Save teacher users to localStorage
+        function saveTeacherUsers() {
+            localStorage.setItem('teacherUsers', JSON.stringify(teacherUsers));
+            console.log('Teacher users saved:', teacherUsers);
+        }
+
+        // Sample resources storage - use localStorage to persist data
+        let teacherResources = JSON.parse(localStorage.getItem('teacherResources')) || [];
+
+        // Save resources to localStorage
+        function saveResources() {
+            localStorage.setItem('teacherResources', JSON.stringify(teacherResources));
+            console.log('Resources saved:', teacherResources);
+        }
+
+        // Display current resources (subject-specific)
+        function displayResources() {
+            if (currentResources && currentTeacher) {
+                // Filter resources by teacher's subject
+                const teacherSubjectResources = teacherResources.filter(resource =>
+                    resource.subject === currentTeacher.subject
+                );
+
+                currentResources.innerHTML = teacherSubjectResources.map((resource, index) => {
+                            // Find the actual index in the full array for deletion
+                            const actualIndex = teacherResources.findIndex(r =>
+                                r.title === resource.title &&
+                                r.subject === resource.subject &&
+                                r.url === resource.url
+                            );
+
+                            return `
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <div>
+                                <div class="font-medium">${resource.title}</div>
+                                <div class="text-sm text-gray-600">${resource.subject} - ${resource.type}</div>
+                                ${resource.addedBy ? `<div class="text-xs text-gray-500">Added by: ${resource.addedBy}</div>` : ''}
+                            </div>
+                            <button onclick="deleteResource(${actualIndex})" class="text-red-600 hover:text-red-800">Delete</button>
+                        </div>
+                    `;
+                }).join('');
+                
+                if (teacherSubjectResources.length === 0) {
+                    currentResources.innerHTML = '<div class="text-gray-500 text-center py-4">No resources added yet for your subject.</div>';
+                }
+            }
+
+            // Also update the Learning Resources modal for students
+            updateLearningResourcesModal();
+        }
+
+        // Update Learning Resources modal with teacher resources
+        function updateLearningResourcesModal() {
+            console.log('Updating Learning Resources Modal with:', teacherResources);
+            const learningResourcesList = document.querySelector('#learning-resources-modal ul');
+            if (learningResourcesList) {
+                // Start with default resources
+                let resourcesHTML = `
+                    <li><a href="https://www.khanacademy.org/math" target="_blank" rel="noopener" class="text-blue-600 hover:underline"><i class="fas fa-file-pdf mr-2 text-red-500"></i>Mathematics PDF Guide</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=5MgBikgcWnY" target="_blank" rel="noopener" class="text-blue-600 hover:underline"><i class="fas fa-video mr-2 text-purple-500"></i>Science Video Tutorial</a></li>
+                    <li><a href="https://www.englishforeveryone.org/Topics/Reading-Comprehension.htm" target="_blank" rel="noopener" class="text-blue-600 hover:underline"><i class="fas fa-file-alt mr-2 text-green-500"></i>English Worksheet</a></li>
+                    <li><a href="https://www.history.com/topics" target="_blank" rel="noopener" class="text-blue-600 hover:underline"><i class="fas fa-globe mr-2 text-yellow-500"></i>History Articles</a></li>
+                `;
+
+                // Add teacher resources with different styling
+                if (teacherResources && teacherResources.length > 0) {
+                    resourcesHTML += '<li class="pt-3 border-t border-gray-200"><div class="text-sm font-semibold text-green-600 mb-2">📚 Teacher-Posted Resources:</div></li>';
+
+                    teacherResources.forEach(resource => {
+                        const iconClass = getResourceIcon(resource.type);
+                        const colorClass = getResourceColor(resource.subject);
+                        resourcesHTML += `
+                            <li class="border-l-4 border-green-500 pl-3 bg-green-50 py-2 rounded-r">
+                                <a href="${resource.url}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">
+                                    <i class="${iconClass} mr-2 ${colorClass}"></i>${resource.title}
+                                    <span class="text-xs text-gray-500 ml-2">(${resource.subject} - ${resource.type})</span>
+                                </a>
+                                ${resource.description ? `<div class="text-xs text-gray-600 mt-1">${resource.description}</div>` : ''}
+                            </li>
+                        `;
+                    });
+                } else {
+                    resourcesHTML += `
+                        <li class="pt-3 border-t border-gray-200">
+                            <div class="text-sm text-gray-500 text-center py-2">
+                                No teacher resources available yet. Teachers can add resources through the Teacher Portal.
+                            </div>
+                        </li>
+                    `;
+                }
+
+                learningResourcesList.innerHTML = resourcesHTML;
+                console.log('Learning Resources Modal updated');
+            } else {
+                console.error('Learning Resources list element not found');
+            }
+        }
+
+        // Get appropriate icon for resource type
+        function getResourceIcon(type) {
+            switch(type) {
+                case 'PDF': return 'fas fa-file-pdf text-red-500';
+                case 'Video': return 'fas fa-video text-purple-500';
+                case 'Worksheet': return 'fas fa-file-alt text-green-500';
+                case 'Quiz': return 'fas fa-question-circle text-blue-500';
+                default: return 'fas fa-file text-gray-500';
+            }
+        }
+
+        // Get color class for subject
+        function getResourceColor(subject) {
+            switch(subject) {
+                case 'Mathematics': return 'text-blue-500';
+                case 'Science': return 'text-green-500';
+                case 'English': return 'text-purple-500';
+                case 'History': return 'text-yellow-500';
+                case 'Geography': return 'text-indigo-500';
+                default: return 'text-gray-500';
+            }
+        }
+
+        // Test function to refresh learning resources
+        window.testResources = function() {
+            console.log('Teacher Resources:', teacherResources);
+            updateLearningResourcesModal();
+            alert('Learning Resources refreshed! Check the Learning Resources modal.');
+        };
+
+        // Manual refresh function for Learning Resources
+        window.refreshLearningResources = function() {
+            updateLearningResourcesModal();
+            console.log('Learning Resources manually refreshed');
+        };
+
+        // Delete resource
+        window.deleteResource = function(index) {
+            teacherResources.splice(index, 1);
+            saveResources(); // Save to localStorage
+            displayResources();
+            console.log('Resource deleted. Total resources:', teacherResources);
+        };
+
+        // Teacher registration form submission
+        if (teacherRegistrationForm) {
+            teacherRegistrationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const name = document.getElementById('regTeacherName').value;
+                const email = document.getElementById('regTeacherEmail').value;
+                const subject = document.getElementById('regTeacherSubject').value;
+                const password = document.getElementById('regTeacherPassword').value;
+                const confirmPassword = document.getElementById('regTeacherConfirmPassword').value;
+
+                // Validation
+                if (password !== confirmPassword) {
+                    alert('Passwords do not match!');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    alert('Password must be at least 6 characters long!');
+                    return;
+                }
+
+                // Check if email already exists
+                const existingUser = teacherUsers.find(user => user.email === email);
+                if (existingUser) {
+                    alert('A teacher with this email already exists!');
+                    return;
+                }
+
+                // Create new teacher user
+                const newTeacher = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    subject,
+                    password,
+                    dateRegistered: new Date().toISOString()
+                };
+
+                teacherUsers.push(newTeacher);
+                saveTeacherUsers();
+                teacherRegistrationForm.reset();
+                teacherRegistrationModal.classList.remove('active');
+                teacherLoginModal.classList.add('active');
+
+                // Log registration activity
+                logActivity(newTeacher, 'Registration', 'New teacher registered');
+
+                alert('Registration successful! Please login with your email and password.');
+                console.log('New teacher registered:', newTeacher);
+            });
+        }
+
+        // Teacher login form submission
+        if (teacherLoginForm) {
+            teacherLoginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('teacherEmail').value;
+                const password = document.getElementById('teacherPassword').value;
+
+                // Find teacher user
+                const teacher = teacherUsers.find(user => user.email === email && user.password === password);
+                
+                if (teacher) {
+                    currentTeacher = teacher;
+                    teacherLoginModal.classList.remove('active');
+                    teacherDashboardModal.classList.add('active');
+                    
+                    // Update dashboard with teacher-specific info
+                    updateTeacherDashboard();
+                    displayResources();
+                    
+                    // Log login activity
+                    logTeacherLogin(teacher);
+                    logActivity(teacher, 'Login', 'Teacher logged in successfully');
+                    
+                    console.log('Teacher logged in:', teacher);
+                } else {
+                    alert('Invalid email or password!');
+                }
+            });
+        }
+
+        // Modal switching
+        if (showRegistrationBtn) {
+            showRegistrationBtn.addEventListener('click', function() {
+                teacherLoginModal.classList.remove('active');
+                teacherRegistrationModal.classList.add('active');
+            });
+        }
+
+        if (showLoginBtn) {
+            showLoginBtn.addEventListener('click', function() {
+                teacherRegistrationModal.classList.remove('active');
+                teacherLoginModal.classList.add('active');
+            });
+        }
+
+        // Teacher login button handlers
+        if (teacherLoginBtn && teacherLoginBtnMobile) {
+            teacherLoginBtn.addEventListener('click', () => teacherLoginModal.classList.add('active'));
+            teacherLoginBtnMobile.addEventListener('click', () => teacherLoginModal.classList.add('active'));
+        }
+
+        // Close teacher login modal
+        if (closeTeacherLoginModal) {
+            closeTeacherLoginModal.addEventListener('click', () => teacherLoginModal.classList.remove('active'));
+        }
+
+        // Close teacher registration modal
+        if (closeTeacherRegistrationModal) {
+            closeTeacherRegistrationModal.addEventListener('click', () => teacherRegistrationModal.classList.remove('active'));
+        }
+
+        // Close teacher dashboard modal
+        if (closeTeacherDashboardModal) {
+            closeTeacherDashboardModal.addEventListener('click', () => teacherDashboardModal.classList.remove('active'));
+        }
+
+        // Add resource form submission
+        if (addResourceForm) {
+            addResourceForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const title = document.getElementById('resourceTitle').value;
+                const type = document.getElementById('resourceType').value;
+                const url = document.getElementById('resourceUrl').value;
+                const description = document.getElementById('resourceDescription').value;
+
+                // Validate that teacher is logged in
+                if (!currentTeacher) {
+                    alert('Please login first!');
+                    return;
+                }
+
+                // Automatically set subject to teacher's subject
+                const subject = currentTeacher.subject;
+
+                if (title && subject && type && url) {
+                    const newResource = {
+                        title,
+                        subject,
+                        type,
+                        url,
+                        description,
+                        addedBy: currentTeacher.name,
+                        dateAdded: new Date().toISOString()
+                    };
+                    
+                    teacherResources.push(newResource);
+                    saveResources(); // Save to localStorage
+                    displayResources();
+                    addResourceForm.reset();
+                    
+                    // Reset the subject field to teacher's subject
+                    const resourceSubjectField = document.getElementById('resourceSubject');
+                    if (resourceSubjectField) {
+                        resourceSubjectField.value = currentTeacher.subject;
+                    }
+                    
+                    // Log resource addition activity
+                    logActivity(currentTeacher, 'Add Resource', `Added resource: ${title} (${type})`);
+                    
+                    console.log('New resource added:', newResource);
+                    console.log('Total resources:', teacherResources);
+                    
+                    // Show success message
+                    alert(`Resource added successfully for ${subject}! Check the Learning Resources section.`);
+                }
+            });
+        }
+
+        // Close modals when clicking outside
+        if (teacherLoginModal) {
+            teacherLoginModal.addEventListener('click', function(e) {
+                if (e.target === teacherLoginModal) {
+                    teacherLoginModal.classList.remove('active');
+                }
+            });
+        }
+
+        if (teacherRegistrationModal) {
+            teacherRegistrationModal.addEventListener('click', function(e) {
+                if (e.target === teacherRegistrationModal) {
+                    teacherRegistrationModal.classList.remove('active');
+                }
+            });
+        }
+
+        if (teacherDashboardModal) {
+            teacherDashboardModal.addEventListener('click', function(e) {
+                if (e.target === teacherDashboardModal) {
+                    teacherDashboardModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Update teacher dashboard with subject-specific info
+        function updateTeacherDashboard() {
+            if (currentTeacher) {
+                // Update teacher info display
+                const teacherNameDisplay = document.getElementById('teacherNameDisplay');
+                const teacherSubjectDisplay = document.getElementById('teacherSubjectDisplay');
+                const resourceSubjectField = document.getElementById('resourceSubject');
+                const dashboardTitle = document.querySelector('#teacherDashboardModal h2');
+                
+                if (teacherNameDisplay) teacherNameDisplay.textContent = currentTeacher.name;
+                if (teacherSubjectDisplay) teacherSubjectDisplay.textContent = currentTeacher.subject;
+                if (resourceSubjectField) resourceSubjectField.value = currentTeacher.subject;
+                if (dashboardTitle) dashboardTitle.textContent = `Teacher Dashboard - ${currentTeacher.name} (${currentTeacher.subject})`;
+            }
+        }
+
+        // Admin monitoring system
+        let loginHistory = JSON.parse(localStorage.getItem('loginHistory')) || [];
+        let activityLog = JSON.parse(localStorage.getItem('activityLog')) || [];
+        const adminPassword = 'admin123'; // Change this to a secure password
+
+        // Admin panel elements
+        const adminPanel = document.getElementById('adminPanel');
+        const adminAccessBtn = document.getElementById('adminAccessBtn');
+        const closeAdminPanel = document.getElementById('closeAdminPanel');
+        const adminLoginForm = document.getElementById('adminLoginForm');
+        const adminLoginSection = document.getElementById('adminLoginSection');
+        const adminDashboard = document.getElementById('adminDashboard');
+
+        // Save monitoring data
+        function saveMonitoringData() {
+            localStorage.setItem('loginHistory', JSON.stringify(loginHistory));
+            localStorage.setItem('activityLog', JSON.stringify(activityLog));
+        }
+
+        // Log teacher activity
+        function logActivity(teacher, action, details) {
+            const activity = {
+                id: Date.now(),
+                teacher: teacher.name,
+                email: teacher.email,
+                subject: teacher.subject,
+                action: action,
+                details: details,
+                timestamp: new Date().toISOString()
+            };
+            activityLog.push(activity);
+            saveMonitoringData();
+        }
+
+        // Log teacher login
+        function logTeacherLogin(teacher) {
+            const login = {
+                id: Date.now(),
+                teacher: teacher.name,
+                email: teacher.email,
+                subject: teacher.subject,
+                loginTime: new Date().toISOString(),
+                status: 'Success'
+            };
+            loginHistory.push(login);
+            saveMonitoringData();
+        }
+
+        // Update admin dashboard
+        function updateAdminDashboard() {
+            // Update statistics
+            document.getElementById('totalTeachers').textContent = teacherUsers.length;
+            document.getElementById('totalResources').textContent = teacherResources.length;
+            document.getElementById('totalLogins').textContent = loginHistory.length;
+
+            // Update teacher registrations table
+            const registrationsTable = document.getElementById('teacherRegistrationsTable');
+            registrationsTable.innerHTML = teacherUsers.map(teacher => `
+                <tr class="border-b">
+                    <td class="px-3 py-2">${teacher.name}</td>
+                    <td class="px-3 py-2">${teacher.email}</td>
+                    <td class="px-3 py-2">${teacher.subject}</td>
+                    <td class="px-3 py-2 font-mono text-sm">${teacher.password}</td>
+                    <td class="px-3 py-2">${new Date(teacher.dateRegistered).toLocaleDateString()}</td>
+                </tr>
+            `).join('');
+
+            // Update login history table
+            const loginHistoryTable = document.getElementById('loginHistoryTable');
+            loginHistoryTable.innerHTML = loginHistory.slice(-10).reverse().map(login => `
+                <tr class="border-b">
+                    <td class="px-3 py-2">${login.teacher}</td>
+                    <td class="px-3 py-2">${login.subject}</td>
+                    <td class="px-3 py-2">${new Date(login.loginTime).toLocaleString()}</td>
+                    <td class="px-3 py-2"><span class="text-green-600">${login.status}</span></td>
+                </tr>
+            `).join('');
+
+            // Update resource activity table
+            const resourceActivityTable = document.getElementById('resourceActivityTable');
+            resourceActivityTable.innerHTML = teacherResources.map(resource => `
+                <tr class="border-b">
+                    <td class="px-3 py-2">${resource.title}</td>
+                    <td class="px-3 py-2">${resource.subject}</td>
+                    <td class="px-3 py-2">${resource.addedBy || 'Unknown'}</td>
+                    <td class="px-3 py-2">${new Date(resource.dateAdded).toLocaleDateString()}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Export functions
+        window.exportTeacherData = function() {
+            const data = JSON.stringify(teacherUsers, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'teacher_data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        window.exportLoginHistory = function() {
+            const data = JSON.stringify(loginHistory, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'login_history.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        window.clearAllData = function() {
+            if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                localStorage.clear();
+                teacherUsers = [];
+                teacherResources = [];
+                loginHistory = [];
+                activityLog = [];
+                alert('All data has been cleared.');
+                updateAdminDashboard();
+            }
+        };
+
+        // Admin panel event listeners
+        if (adminAccessBtn) {
+            adminAccessBtn.addEventListener('click', () => {
+                adminPanel.classList.add('active');
+            });
+        }
+
+        if (closeAdminPanel) {
+            closeAdminPanel.addEventListener('click', () => {
+                adminPanel.classList.remove('active');
+                adminLoginSection.classList.remove('hidden');
+                adminDashboard.classList.add('hidden');
+            });
+        }
+
+        if (adminLoginForm) {
+            adminLoginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const password = document.getElementById('adminPassword').value;
+                
+                if (password === adminPassword) {
+                    adminLoginSection.classList.add('hidden');
+                    adminDashboard.classList.remove('hidden');
+                    updateAdminDashboard();
+                    document.getElementById('adminPassword').value = '';
+                } else {
+                    alert('Invalid admin password!');
+                }
+            });
+        }
+
+        // Close admin panel when clicking outside
+        if (adminPanel) {
+            adminPanel.addEventListener('click', function(e) {
+                if (e.target === adminPanel) {
+                    adminPanel.classList.remove('active');
+                    adminLoginSection.classList.remove('hidden');
+                    adminDashboard.classList.add('hidden');
+                }
+            });
+        }
+
+        // Website Content Management System
+        let websiteContent = JSON.parse(localStorage.getItem('websiteContent')) || {
+            announcements: "Parent-Teacher Conferences October 15th • School Closed October 10th for Staff Development • Flu Vaccination Clinic October 18th • WINTER SPORTS REGISTRATION NOW OPEN",
+            news: [
+                {
+                    id: 1,
+                    title: "Annual Science Fair Winners Announced",
+                    category: "Academics",
+                    date: "October 12, 2023",
+                    content: "Congratulations to our students who excelled in this year's science competition showcasing innovative projects...",
+                    image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/9bdb74b8-184e-4d3f-82f7-5ff1f402cbc0.png"
+                },
+                {
+                    id: 2,
+                    title: "Fall Music Concert Scheduled",
+                    category: "Arts",
+                    date: "October 5, 2023",
+                    content: "Our talented musicians will perform on November 3rd at 7 PM in the school auditorium. Admission is free...",
+                    image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8e0983a9-5028-4c48-923f-7f57af1c28cc.png"
+                },
+                {
+                    id: 3,
+                    title: "Flu Vaccination Clinic Coming Soon",
+                    category: "Health",
+                    date: "September 28, 2023",
+                    content: "The school nurse will be offering flu vaccinations to all students with parent permission on October 18th...",
+                    image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/de4e4027-5020-4187-9c75-9144d5d5ccc4.png"
+                }
+            ],
+            calendarEvents: [
+                {
+                    id: 1,
+                    title: "Year 11 Parent-Teacher Conferences",
+                    date: "OCT 15",
+                    time: "3:00 PM - 7:00 PM",
+                    location: "School Hall",
+                    description: "Sign-up forms available on the parent portal."
+                },
+                {
+                    id: 2,
+                    title: "Career Day",
+                    date: "OCT 20",
+                    time: "All Day",
+                    location: "Various Rooms",
+                    description: "Professionals from various fields will speak to students."
+                },
+                {
+                    id: 3,
+                    title: "Sports Day",
+                    date: "NOV 1",
+                    time: "9:00 AM - 3:00 PM",
+                    location: "School Field",
+                    description: "Inter-house competitions with fun activities."
+                }
+            ],
+            contact: {
+                address: "123 Education Avenue\nSpringfield, SP 12345",
+                phone: "(555) 123-4567",
+                email: "office@oakwoodsecondary.edu"
+            }
+        };
+
+        // Save website content to localStorage
+        function saveWebsiteContent() {
+            localStorage.setItem('websiteContent', JSON.stringify(websiteContent));
+            updateWebsiteContent();
+        }
+
+        // Update website content on the page
+        function updateWebsiteContent() {
+            // Update announcements
+            const announcementText = document.querySelector('.animate-marquee');
+            if (announcementText) {
+                const text = websiteContent.announcements + ' • ' + websiteContent.announcements + ' • ';
+                announcementText.textContent = text;
+            }
+
+            // Update news section
+            updateNewsSection();
+
+            // Update calendar events
+            updateCalendarEvents();
+
+            // Update contact information
+            updateContactInfo();
+        }
+
+        // Update news section
+        function updateNewsSection() {
+            const newsContainer = document.querySelector('#news .grid');
+            if (newsContainer && websiteContent.news) {
+                newsContainer.innerHTML = websiteContent.news.map(article => `
+                    <div class="news-card bg-white rounded-lg overflow-hidden shadow-sm border-l-4 hover:shadow-md transition">
+                        <img src="${article.image}" alt="${article.title}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <div class="text-sm text-gray-500 mb-2">
+                                <span class="font-semibold text-blue-600">${article.category}</span> • ${article.date}
+                            </div>
+                            <h3 class="font-bold text-xl mb-2">${article.title}</h3>
+                            <p class="text-gray-600 mb-4">${article.content}</p>
+                            <a href="#" class="text-blue-600 font-medium hover:underline">Read More</a>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Update calendar events
+        function updateCalendarEvents() {
+            const eventsContainer = document.querySelector('#calendar .space-y-4');
+            if (eventsContainer && websiteContent.calendarEvents) {
+                const eventsHTML = websiteContent.calendarEvents.map(event => `
+                    <div class="flex gap-4 hover:bg-gray-50 p-2 rounded transition">
+                        <div class="flex-shrink-0 w-16 bg-blue-50 rounded-lg text-center py-2">
+                            <div class="font-bold text-blue-800">${event.date.split(' ')[0]}</div>
+                            <div class="text-2xl font-bold">${event.date.split(' ')[1]}</div>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">${event.title}</h4>
+                            <p class="text-sm text-gray-500">${event.time} • ${event.location}</p>
+                            <p class="text-sm mt-1">${event.description}</p>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Insert events before the "View Full Calendar" button
+                const viewButton = eventsContainer.querySelector('.text-center');
+                if (viewButton) {
+                    viewButton.insertAdjacentHTML('beforebegin', eventsHTML);
+                }
+            }
+        }
+
+        // Update contact information
+        function updateContactInfo() {
+            if (websiteContent.contact) {
+                const addressElement = document.querySelector('#contact .text-gray-300');
+                const phoneElement = document.querySelector('#contact .text-gray-300:nth-of-type(2)');
+                const emailElement = document.querySelector('#contact .text-gray-300:nth-of-type(3)');
+                
+                if (addressElement) addressElement.textContent = websiteContent.contact.address.split('\n')[0];
+                if (phoneElement) phoneElement.textContent = `Main Office: ${websiteContent.contact.phone}`;
+                if (emailElement) emailElement.textContent = `General: ${websiteContent.contact.email}`;
+            }
+        }
+
+        // Content Editor Functions
+        window.openAnnouncementEditor = function() {
+            const modal = document.getElementById('announcementEditorModal');
+            const textarea = document.getElementById('announcementText');
+            textarea.value = websiteContent.announcements;
+            modal.classList.add('active');
+        };
+
+        window.openNewsEditor = function() {
+            const modal = document.getElementById('newsEditorModal');
+            const container = document.getElementById('newsArticlesContainer');
+            
+            container.innerHTML = websiteContent.news.map(article => `
+                <div class="border border-gray-200 rounded p-2 bg-gray-50">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium mb-1 text-gray-600">Title</label>
+                            <input type="text" value="${article.title}" class="w-full px-2 py-1 text-xs border border-gray-300 rounded" onchange="updateNewsArticle(${article.id}, 'title', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1 text-gray-600">Category</label>
+                            <input type="text" value="${article.category}" class="w-full px-2 py-1 text-xs border border-gray-300 rounded" onchange="updateNewsArticle(${article.id}, 'category', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1 text-gray-600">Date</label>
+                            <input type="text" value="${article.date}" class="w-full px-2 py-1 text-xs border border-gray-300 rounded" onchange="updateNewsArticle(${article.id}, 'date', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1 text-gray-600">Image URL</label>
+                            <input type="text" value="${article.image}" class="w-full px-2 py-1 text-xs border border-gray-300 rounded" onchange="updateNewsArticle(${article.id}, 'image', this.value)">
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <label class="block text-xs font-medium mb-1 text-gray-600">Content</label>
+                        <textarea rows="1" class="w-full px-2 py-1 text-xs border border-gray-300 rounded resize-none" onchange="updateNewsArticle(${article.id}, 'content', this.value)">${article.content}</textarea>
+                    </div>
+                    <div class="mt-2 flex justify-end">
+                        <button onclick="deleteNewsArticle(${article.id})" class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            modal.classList.add('active');
+        };
+
+        window.openCalendarEditor = function() {
+            const modal = document.getElementById('calendarEditorModal');
+            const container = document.getElementById('calendarEventsContainer');
+            
+            container.innerHTML = websiteContent.calendarEvents.map(event => `
+                <div class="border border-gray-200 rounded p-2 bg-gray-50">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium mb-1 text-gray-600">Event Title</label>
+                            <input type="text" value="${event.title}" class="w-full px-2 py-1 text-xs border border-gray-300 rounded" onchange="updateCalendarEvent(${event.id}, 'title', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1 text-gray-600">Date</label>
+                            <input type="text" value="${event.date}" class="w-full px-2 py-1 text-xs border border-gray-300 rounded" onchange="updateCalendarEvent(${event.id}, 'date', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1 text-gray-600">Time</label>
+                            <input type="text" value="${event.time}" class="w-full px-2 py-1 text-xs border border-gray-300 rounded" onchange="updateCalendarEvent(${event.id}, 'time', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1 text-gray-600">Location</label>
+                            <input type="text" value="${event.location}" class="w-full px-2 py-1 text-xs border border-gray-300 rounded" onchange="updateCalendarEvent(${event.id}, 'location', this.value)">
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <label class="block text-xs font-medium mb-1 text-gray-600">Description</label>
+                        <textarea rows="1" class="w-full px-2 py-1 text-xs border border-gray-300 rounded resize-none" onchange="updateCalendarEvent(${event.id}, 'description', this.value)">${event.description}</textarea>
+                    </div>
+                    <div class="mt-2 flex justify-end">
+                        <button onclick="deleteCalendarEvent(${event.id})" class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            modal.classList.add('active');
+        };
+
+        window.openContactEditor = function() {
+            const modal = document.getElementById('contactEditorModal');
+            const addressField = document.getElementById('contactAddress');
+            const phoneField = document.getElementById('contactPhone');
+            const emailField = document.getElementById('contactEmail');
+            
+            addressField.value = websiteContent.contact.address;
+            phoneField.value = websiteContent.contact.phone;
+            emailField.value = websiteContent.contact.email;
+            
+            modal.classList.add('active');
+        };
+
+        // Update functions
+        window.updateNewsArticle = function(id, field, value) {
+            const article = websiteContent.news.find(a => a.id === id);
+            if (article) {
+                article[field] = value;
+                saveWebsiteContent();
+            }
+        };
+
+        window.updateCalendarEvent = function(id, field, value) {
+            const event = websiteContent.calendarEvents.find(e => e.id === id);
+            if (event) {
+                event[field] = value;
+                saveWebsiteContent();
+            }
+        };
+
+        // Add new functions
+        window.addNewsArticle = function() {
+            const newArticle = {
+                id: Date.now(),
+                title: "New Article",
+                category: "General",
+                date: new Date().toLocaleDateString(),
+                content: "Article content...",
+                image: "https://via.placeholder.com/400x300"
+            };
+            websiteContent.news.push(newArticle);
+            saveWebsiteContent();
+            openNewsEditor(); // Refresh the editor
+        };
+
+        window.addCalendarEvent = function() {
+            const newEvent = {
+                id: Date.now(),
+                title: "New Event",
+                date: "JAN 1",
+                time: "All Day",
+                location: "School",
+                description: "Event description..."
+            };
+            websiteContent.calendarEvents.push(newEvent);
+            saveWebsiteContent();
+            openCalendarEditor(); // Refresh the editor
+        };
+
+        // Delete functions
+        window.deleteNewsArticle = function(id) {
+            if (confirm('Are you sure you want to delete this article?')) {
+                websiteContent.news = websiteContent.news.filter(a => a.id !== id);
+                saveWebsiteContent();
+                openNewsEditor(); // Refresh the editor
+            }
+        };
+
+        window.deleteCalendarEvent = function(id) {
+            if (confirm('Are you sure you want to delete this event?')) {
+                websiteContent.calendarEvents = websiteContent.calendarEvents.filter(e => e.id !== id);
+                saveWebsiteContent();
+                openCalendarEditor(); // Refresh the editor
+            }
+        };
+
+        // Reset functions
+        window.resetAnnouncement = function() {
+            if (confirm('Reset to default announcement?')) {
+                websiteContent.announcements = "Parent-Teacher Conferences October 15th • School Closed October 10th for Staff Development • Flu Vaccination Clinic October 18th • WINTER SPORTS REGISTRATION NOW OPEN";
+                document.getElementById('announcementText').value = websiteContent.announcements;
+                saveWebsiteContent();
+            }
+        };
+
+        window.resetContact = function() {
+            if (confirm('Reset to default contact information?')) {
+                websiteContent.contact = {
+                    address: "123 Education Avenue\nSpringfield, SP 12345",
+                    phone: "(555) 123-4567",
+                    email: "office@oakwoodsecondary.edu"
+                };
+                document.getElementById('contactAddress').value = websiteContent.contact.address;
+                document.getElementById('contactPhone').value = websiteContent.contact.phone;
+                document.getElementById('contactEmail').value = websiteContent.contact.email;
+                saveWebsiteContent();
+            }
+        };
+
+        // Form submissions
+        document.getElementById('announcementEditorForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            websiteContent.announcements = document.getElementById('announcementText').value;
+            saveWebsiteContent();
+            document.getElementById('announcementEditorModal').classList.remove('active');
+            alert('Announcements updated successfully!');
+        });
+
+        document.getElementById('contactEditorForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            websiteContent.contact = {
+                address: document.getElementById('contactAddress').value,
+                phone: document.getElementById('contactPhone').value,
+                email: document.getElementById('contactEmail').value
+            };
+            saveWebsiteContent();
+            document.getElementById('contactEditorModal').classList.remove('active');
+            alert('Contact information updated successfully!');
+        });
+
+        // Close modal functions
+        document.getElementById('closeAnnouncementEditor')?.addEventListener('click', function() {
+            document.getElementById('announcementEditorModal').classList.remove('active');
+        });
+
+        document.getElementById('closeNewsEditor')?.addEventListener('click', function() {
+            document.getElementById('newsEditorModal').classList.remove('active');
+        });
+
+        document.getElementById('closeCalendarEditor')?.addEventListener('click', function() {
+            document.getElementById('calendarEditorModal').classList.remove('active');
+        });
+
+        document.getElementById('closeContactEditor')?.addEventListener('click', function() {
+            document.getElementById('contactEditorModal').classList.remove('active');
+        });
+
+        // Initialize website content on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateWebsiteContent();
+        });
+    </script>
+</body>
+
+</html>
